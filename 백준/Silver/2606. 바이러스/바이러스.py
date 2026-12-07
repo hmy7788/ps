@@ -1,24 +1,32 @@
 import sys
+from collections import deque
 
-def dfs(G, V, R):
-    V[R] = 1
+def BFS(R):
+    global G; global cnt; global visited
+    
+    dq = deque()
+    visited[R] = 1
+    
     for n in G[R]:
-        if(V[n] == 0):
-            dfs(G, V, n)
+        dq.append(n)
+
+    while dq:
+        u = dq.popleft()
+        if visited[u] == 0:
+            cnt += 1
+            visited[u] = 1
+            for nv in G[u]:
+                dq.append(nv)
 
 input = sys.stdin.readline
-N = int(input())
-M = int(input())
-G = [[] for _ in range(N+2)]
-V = [0] * (N+1)
+N = int(input()); M = int(input())
+G = {i: [] for i in range(1, N+1)}
+cnt = 0
+visited = [0] * (N+1)
 
 for _ in range(M):
-    i, j = map(int, input().split())
-    G[i].append(j)
-    G[j].append(i)
+    n1, n2 = map(int, input().split())
+    G[n1].append(n2); G[n2].append(n1)
 
-for g in G:
-    g.sort()
-
-dfs(G, V, 1)
-print(sum(V)-1)
+BFS(1)
+print(cnt)
