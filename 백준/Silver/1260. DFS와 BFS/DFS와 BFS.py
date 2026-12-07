@@ -1,47 +1,46 @@
 import sys
 from collections import deque
+
+def DFS(V):
+    global v1; global G; global r1
+    v1[V] = 1
+
+    for u in G[V]:
+        if v1[u] == 0:
+            r1.append(u)
+            DFS(u)
+
+def BFS(V):
+    global v2; global G; global r2
+    dq = deque()
+    v2[V] = 1
+
+    for n in G[V]:
+        dq.append(n)
+
+    while dq:
+        u = dq.popleft()
+        if v2[u] == 0:
+            r2.append(u)
+            v2[u] = 1
+            for n in G[u]:
+                dq.append(n)
+
 sys.setrecursionlimit(10**6)
 input = sys.stdin.readline
-
-def DFS(G, visited, R, order):
-    visited[R] = 1
-    order.append(R)
-    for n in G[R]:
-        if(visited[n] == 0):
-            DFS(G, visited, n, order)
-
-def BFS(G, visited, R, order):
-    visited[R] = 1
-    order.append(R)
-    q = deque()
-    for n in G[R]:
-        q.append(n)
-        visited[n] = 1
-        order.append(n)
-    while(q):
-        for n in G[q.popleft()]:
-            if(visited[n] == 0):
-                q.append(n)
-                visited[n] = 1
-                order.append(n)
-
 N, M, V = map(int, input().split())
-G = [[] for _ in range(N+1)]
+G = {i: [] for i in range(1, N+1)}
+v1, v2 = [0]*(N+1), [0]*(N+1)
+r1, r2 = [V], [V]
 
 for _ in range(M):
-    i, j = map(int, input().split())
-    G[i].append(j)
-    G[j].append(i)
+    n1, n2 = map(int, input().split())
+    G[n1].append(n2); G[n2].append(n1)
 
-for g in G:
-    g.sort()
+for i in range(1, N+1):
+    G[i].sort()
 
-visited_dfs = [0] * (N+1)
-visited_bfs = [0] * (N+1)
-order_dfs = []
-order_bfs = []
+DFS(V); BFS(V)
 
-DFS(G, visited_dfs, V, order_dfs)
-print(' '.join(map(str, order_dfs)))
-BFS(G, visited_bfs, V, order_bfs)
-print(' '.join(map(str, order_bfs)))
+print(' '.join(map(str, r1)))
+print(' '.join(map(str, r2)))
